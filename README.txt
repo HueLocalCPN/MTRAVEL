@@ -1,22 +1,24 @@
-M TRAVEL VIETNAM LOCAL — MÃ NGUỒN WEB DEMO
-Bản xuất ngày 25/12/2026, từ đúng bản demo đã triển khai.
+M TRAVEL VIETNAM LOCAL — HƯỚNG DẪN ĐƯA WEB VÀO SỬ DỤNG
 
-Chạy thử:
-1. Giải nén toàn bộ ZIP vào cùng một thư mục.
-2. Mở index.html trong Chrome hoặc Edge (khuyến nghị mở qua local server).
-   Ví dụ: python -m http.server 8000 tại thư mục đã giải nén,
-   rồi mở http://localhost:8000.
-3. index.html: cấu trúc; style.css: giao diện; app.js: dữ liệu và tương tác;
-   assets/: ảnh minh họa. Giữ nguyên cấu trúc đường dẫn tương đối.
+A. Nơi nhận đơn (Google Sheets)
+1. Tạo một Google Sheet mới > Tiện ích mở rộng > Apps Script.
+2. Dán nội dung backend/Code.gs, điền OWNER_EMAIL, bấm Lưu.
+3. Triển khai > Tuỳ chọn triển khai mới > Ứng dụng web.
+   Thực thi dưới tên: Tôi. Người có quyền truy cập: Bất kỳ ai.
+4. Cấp quyền, sao chép URL kết thúc bằng /exec.
+5. Dán URL vào API_URL trong config.js; điền HOTLINE.
+Không chia sẻ công khai file Sheet (có thông tin khách).
 
-Đây là bản mẫu front-end: đặt dịch vụ, xác nhận voucher, pass và dashboard
-được mô phỏng bằng localStorage. Planner dùng quy tắc, không gọi AI.
-Không có backend, tài khoản đăng nhập thực, giao dịch, QR thật, gửi dữ liệu
-ra ngoài hay tích hợp thanh toán. Giá/ưu đãi/đối tác là minh họa.
-Không đưa vào sử dụng thương mại trước khi thực hiện tích hợp và nghiệm thu.
-Ảnh minh họa: nguồn và giấy phép Creative Commons ghi tại footer index.html;
-cần giữ ghi công và tuân thủ điều khoản giấy phép khi sử dụng.
+B. Đưa web lên GitHub Pages
+1. Tải toàn bộ file (trừ file ZIP) lên kho MTRAVEL, giữ nguyên thư mục assets.
+2. Settings > Pages > Deploy from a branch > main > / (root).
 
-Các yêu cầu ba lớp Booking, Connect và Local Pass mới nằm trong đề bài
-kinh doanh; mã nguồn này là nguyên bản demo đã làm trước đó, không phải
-bản triển khai đủ các module sản xuất.
+C. Dùng hằng ngày
+- Đơn mới nằm ở trang tính "Don". Sửa cột "Trạng thái" (vd: Đã xác nhận, Đã huỷ);
+  khách tra cứu bằng mã đơn + số điện thoại sẽ thấy trạng thái mới.
+- Đổi giá: sửa cả app.js và PRICES trong Code.gs, rồi triển khai phiên bản mới.
+
+D. Trước khi mở cho khách
+Kiểm tra giá, tên đối tác, lịch trình; bổ sung chính sách huỷ và bảo mật.
+Local Pass và trang đối tác đang được ẩn. Web chưa có thanh toán trực tuyến.
+Giữ ghi công ảnh ở chân trang.
