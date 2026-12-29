@@ -7,7 +7,7 @@ function doPost(e){
   try{
     lock.waitLock(20000);
     const d=JSON.parse(e.postData.contents);
-    return reply({ok:true,order:d.action==='lookup'?lookup(d):create(d)});
+    return reply({ok:true,order:d.action==='admin'?admin(d):d.action==='lookup'?lookup(d):create(d)});
   }catch(err){return reply({ok:false,error:err.message})}
   finally{lock.releaseLock()}
 }
@@ -55,4 +55,19 @@ function lookup(d){
   const r=sheet().getDataRange().getValues().find(r=>r[0]===code&&digits(r[8])===digits(d.phone));
   if(!r)throw new Error('Không tìm thấy đơn khớp mã và số điện thoại.');
   return view(r);
+}
+
+// Trang quản trị: khoá đặt trong Cài đặt dự án > Thuộc tính tập lệnh > ADMIN_KEY
+const STATUSES=['Chờ xác nhận','Đã xác nhận','Hoàn thành','Đã huỷ'];
+function admin(d){
+  const key=PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  if(!key||key.length<12)throw new Error('Chưa đặt ADMIN_KEY (tối thiểu 12 ký tự).');
+  if(d.key!==key){Utilities.sleep(2000);throw new Error('Sai mật khẩu quản trị.')}
+  const s=sheet(),rows=s.getDataRange().getValues();
+  if(d.code){
+    const i=rows.findIndex((r,n)=>n>0&&r[0]===d.code);
+    if(i<0||!STATUSES.includes(d.status))throw new Error('Không cập nhật được đơn.');
+    s.getRange(i+1,3).setValue(d.status);rows[i][2]=d.status;
+  }
+  return rows.slice(1).reverse().map(r=>Object.assign(view(r),{name:clean(r[7]),phone:clean(r[8]),email:clean(r[9]),pickup:clean(r[10]),note:clean(r[11])}));
 }
