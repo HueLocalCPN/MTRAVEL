@@ -1,0 +1,20 @@
+.rail{position:fixed;right:8px;top:45%;transform:translateY(-50%);z-index:30;display:grid;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #0002}
+.rail a{display:grid;justify-items:center;gap:3px;padding:10px 8px;font-size:10px;font-weight:700;border-bottom:1px solid var(--line)}
+.rail a:last-child{border:0}.rail img{width:24px;height:24px}.rail b{font-size:22px;line-height:24px;color:#972512}
+.socials{display:flex;flex-wrap:wrap;gap:40px;border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.socials p{display:flex;flex-wrap:wrap;gap:12px}.socials a{display:grid;justify-items:center;gap:5px;font-size:11px;width:72px}
+.socials a img,.socials a b{width:42px;height:42px;padding:9px;background:#fff;border:1px solid var(--line);border-radius:50%;text-align:center;line-height:22px}
+.legal{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:13px;margin-top:12px;padding-bottom:70px}
+.cookie{position:fixed;left:12px;bottom:12px;z-index:40;max-width:340px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:0 8px 24px #0002;font-size:13px}
+.modal-body .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.modal-body .gallery img{height:110px}
+.modal-body img.plan{height:auto;margin-bottom:12px}
+.mascot{position:fixed;right:12px;bottom:14px;z-index:35;width:70px;height:70px;padding:5px;border-radius:50%;background:#fff;border:2px solid #972512;box-shadow:0 8px 24px #0003}
+.bot{position:fixed;right:12px;bottom:92px;z-index:45;width:min(340px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 50px #0004;overflow:hidden}
+.bot[hidden],.cookie[hidden]{display:none}
+.bot header{display:flex;gap:10px;align-items:center;padding:10px;background:#f6f0ef}.bot header svg{width:42px}.bot header small{display:block;font-size:11px}.bot header .close{margin-left:auto}
+#botLog{height:min(240px,30vh);overflow:auto;padding:10px;display:flex;flex-direction:column;gap:7px;font-size:13px}
+#botLog div{padding:8px 11px;border-radius:12px;white-space:pre-line;max-width:88%}#botLog .them{background:#f4edec}#botLog .me{background:#972512;color:#fff;align-self:flex-end}
+.quick,.staff,#botForm{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px 8px;margin:0}.quick button{min-height:32px;border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 10px;font-size:12px}
+.staff{font-size:12px;gap:14px}.staff a{color:#972512;font-weight:700}#botForm input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:0 10px}
+.chat{display:none}
+@media(max-width:700px){.rail{right:4px}.rail a{font-size:0;padding:8px}.modal-body .gallery img{height:72px}}
