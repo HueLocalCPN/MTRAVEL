@@ -18,7 +18,8 @@ function sheet(){
   if(!s){s=book.insertSheet('Don');s.appendRow(HEAD)}
   return s;
 }
-const digits=v=>String(v||'').replace(/\D/g,'');
+const digits=v=>String(v||'').replace(/\D/g,'').replace(/^84/,'0');
+const realDate=s=>{const t=new Date(s+'T00:00:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===s};
 // dấu ' giữ nguyên dạng chữ và chặn công thức độc hại
 const text=(v,max)=>"'"+String(v||'').trim().slice(0,max);
 const clean=v=>String(v).replace(/^'/,'');
@@ -28,14 +29,25 @@ function view(r){
 }
 function create(d){
   const qty=Number(d.qty),today=Utilities.formatDate(new Date(),'Asia/Ho_Chi_Minh','yyyy-MM-dd');
-  if(d.website||!PRICES[d.pid]||!Number.isInteger(qty)||qty<1||qty>12||!/^\d{4}-\d\d-\d\d$/.test(d.date)||d.date<today||!String(d.name||'').trim()||digits(d.phone).length<8)
+  if(d.website||!PRICES[d.pid]||!Number.isInteger(qty)||qty<1||qty>12||!/^\d{4}-\d\d-\d\d$/.test(d.date)||d.date<today||!realDate(d.date)||!d.rid||!String(d.name||'').trim()||digits(d.phone).length<8)
     throw new Error('Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.');
   const s=sheet(),old=s.getDataRange().getValues().find(r=>clean(r[12])===d.rid);
   if(old)return view(old);
+  const cache=CacheService.getScriptCache(),key='p'+digits(d.phone),count=Number(cache.get(key)||0);
+  if(count>=5)throw new Error('Bạn đã gửi nhiều yêu cầu. Vui lòng thử lại sau 1 giờ.');
+  cache.put(key,String(count+1),3600);
   const code='MT-'+Utilities.getUuid().slice(0,8).toUpperCase();
   const row=[code,new Date(),'Chờ xác nhận',d.pid,text(d.date,10),qty,PRICES[d.pid]*qty,text(d.name,80),text(d.phone,20),text(d.email,100),text(d.pickup,200),text(d.note,500),text(d.rid,60)];
   s.appendRow(row);
   if(OWNER_EMAIL){try{MailApp.sendEmail(OWNER_EMAIL,'Đơn mới '+code,'Mở Google Sheets để xem và xác nhận đơn.')}catch(err){console.error(err)}}
+  // chỉ gửi dữ liệu do hệ thống tạo, không chép chữ khách nhập (tránh bị lợi dụng gửi thư rác)
+  const mail=String(d.email||'').trim();
+  if(/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(mail)&&!cache.get('m'+mail)){
+    cache.put('m'+mail,'1',600);
+    const vi=d.lang==='vi';
+    try{MailApp.sendEmail(mail,(vi?'M Travel đã nhận yêu cầu ':'M Travel received your request ')+code,
+      (vi?'Mã đơn: ':'Booking code: ')+code+'\n'+(vi?'Ngày đi: ':'Date: ')+d.date+'\n'+(vi?'Số lượng: ':'Quantity: ')+qty+'\n'+(vi?'Tạm tính: ':'Estimated total: ')+PRICES[d.pid]*qty+' VND\n\n'+(vi?'Đơn đang chờ xác nhận. Bạn chưa phải thanh toán.':'Your booking is pending confirmation. No payment is due yet.'))}catch(err){console.error(err)}
+  }
   return view(row);
 }
 function lookup(d){
