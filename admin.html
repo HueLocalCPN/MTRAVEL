@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>M Travel · Quản trị đơn</title>
+<style>body{font:15px system-ui,sans-serif;margin:0;padding:20px;background:#faf9f7;color:#261f1e}input,select,button{font:inherit;padding:10px;border:1px solid #ddd;border-radius:10px;background:#fff}button{background:#972512;color:#fff;border:0}#stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}#stats div{background:#fff;border-radius:14px;padding:14px 20px}#stats b{display:block;font-size:24px}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:800px;background:#fff}th,td{border-bottom:1px solid #eee;padding:10px;text-align:left;vertical-align:top}</style></head><body>
+<h1>Quản trị đơn đặt</h1><form id="f"><input id="key" type="password" placeholder="Mật khẩu quản trị" required autocomplete="current-password"> <button>Tải đơn</button></form><p id="msg" role="alert"></p><div id="stats"></div><div class="wrap"><table id="t"></table></div>
+<script src="config.js"></script><script>
+const $=i=>document.getElementById(i),ST=['Chờ xác nhận','Đã xác nhận','Hoàn thành','Đã huỷ'],money=v=>Number(v).toLocaleString('vi-VN')+'₫';
+const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e};
+async function load(change){
+  $('msg').textContent='Đang tải...';
+  try{
+    if(!CONFIG.API_URL)throw new Error('Chưa điền API_URL trong config.js.');
+    const out=await(await fetch(CONFIG.API_URL,{method:'POST',body:JSON.stringify({action:'admin',key:$('key').value,...change})})).json();
+    if(!out.ok)throw new Error(out.error);
+    show(out.order);$('msg').textContent='';
+  }catch(e){$('msg').textContent=e.message}
+}
+function show(list){
+  $('stats').replaceChildren(...[['Tổng đơn',list.length],...ST.map(s=>[s,list.filter(o=>o.status===s).length]),['Giá trị đã chốt',money(list.filter(o=>o.status===ST[1]||o.status===ST[2]).reduce((a,o)=>a+Number(o.total),0))]].map(([n,v])=>{const d=el('div',n);d.prepend(el('b',v));return d}));
+  const head=el('tr');head.append(...['Mã','Dịch vụ / ngày','Khách','Đón / ghi chú','Tổng','Trạng thái'].map(h=>el('th',h)));
+  $('t').replaceChildren(head,...list.map(o=>{
+    const r=el('tr'),s=el('select');s.append(...ST.map(x=>el('option',x)));s.value=o.status;s.onchange=()=>load({code:o.code,status:s.value});
+    r.append(...[o.code,o.pid+' · '+o.date+' · SL '+o.qty,[o.name,o.phone,o.email].filter(Boolean).join(' · '),[o.pickup,o.note].filter(Boolean).join(' · '),money(o.total)].map(v=>el('td',v)));
+    const c=el('td');c.append(s);r.append(c);return r}));
+}
+$('f').onsubmit=e=>{e.preventDefault();load()};
+</script></body></html>
